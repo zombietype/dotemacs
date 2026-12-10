@@ -1,0 +1,128 @@
+#+title: Zombietype's Literate GNU Emacs Config
+#+author: zombietype
+#+email: rex16saddler@gmail.com
+#+startup: show2levels
+#+toc: headlines 2
+
+* Basic Configuration
+
+Most of this is basic setup for getting things off the ground.
+These usually should not require too much maintenance.
+
+** Package Manager
+
+I will continue using [[https://github.com/progfolio/elpaca][Elpaca]].
+This time, I need to be careful with the asynchrony, with proper
+~after~ and ~config~ blocks etc.
+
+*** Installation
+This is a copy paste from the [[https://github.com/progfolio/elpaca#installer][Elpaca installer]].
+#+begin_src emacs-lisp
+  (defvar elpaca-installer-version 0.12)
+  (defvar elpaca-directory (expand-file-name "elpaca/" user-emacs-directory))
+  (defvar elpaca-builds-directory (expand-file-name "builds/" elpaca-directory))
+  (defvar elpaca-sources-directory (expand-file-name "sources/" elpaca-directory))
+  (defvar elpaca-order '(elpaca :repo "https://github.com/progfolio/elpaca.git"
+                                :ref nil :depth 1 :inherit ignore
+                                :files (:defaults "elpaca-test.el" (:exclude "extensions"))
+                                :build (:not elpaca-activate)))
+  (let* ((repo  (expand-file-name "elpaca/" elpaca-sources-directory))
+         (build (expand-file-name "elpaca/" elpaca-builds-directory))
+         (order (cdr elpaca-order))
+         (default-directory repo))
+    (add-to-list 'load-path (if (file-exists-p build) build repo))
+    (unless (file-exists-p repo)
+      (make-directory repo t)
+      (when (<= emacs-major-version 28) (require 'subr-x))
+      (condition-case-unless-debug err
+          (if-let* ((buffer (pop-to-buffer-same-window "*elpaca-bootstrap*"))
+                    ((zerop (apply #'call-process `("git" nil ,buffer t "clone"
+                                                    ,@(when-let* ((depth (plist-get order :depth)))
+                                                        (list (format "--depth=%d" depth) "--no-single-branch"))
+                                                    ,(plist-get order :repo) ,repo))))
+                    ((zerop (call-process "git" nil buffer t "checkout"
+                                          (or (plist-get order :ref) "--"))))
+                    (emacs (concat invocation-directory invocation-name))
+                    ((zerop (call-process emacs nil buffer nil "-Q" "-L" "." "--batch"
+                                          "--eval" "(byte-recompile-directory \".\" 0 'force)")))
+                    ((require 'elpaca))
+                    ((elpaca-generate-autoloads "elpaca" repo)))
+              (progn (message "%s" (buffer-string)) (kill-buffer buffer))
+            (error "%s" (with-current-buffer buffer (buffer-string))))
+        ((error) (warn "%s" err) (delete-directory repo 'recursive))))
+    (unless (require 'elpaca-autoloads nil t)
+      (require 'elpaca)
+      (elpaca-generate-autoloads "elpaca" repo)
+      (let ((load-source-file-function nil)) (load "./elpaca-autoloads"))))
+  (add-hook 'after-init-hook #'elpaca-process-queues)
+  (elpaca `(,@elpaca-order))
+#+end_src
+
+*** Symlinking for Windows
+
+I also use my configuration for Windows, which does not support
+symlinks.
+That has it's own special config.
+We'll take the BOGO and add ~ms-dos~ support... just in case.
+
+#+begin_src emacs-lisp
+  (when
+      (member system-type '(ms-dos windows-nt))
+    (elpaca-no-symlink-mode))
+#+end_src
+
+*** Support for use-package
+
+~use-package~ is a convenient interface instead of manually fetching
+and using with ~require~.
+~elpaca~ supports it, just need to configure it.
+
+#+begin_src emacs-lisp
+  (elpaca elpaca-use-package
+  	(elpaca-use-package-mode))
+#+end_src
+
+*** BLOCK UNTIL COMPLETE
+
+Since elpaca is async, we need all this to finish setting up before
+we can start actually doing the packages.
+#+begin_src emacs-lisp
+  (elpaca-wait)
+#+end_src
+
+** No Littering
+
+A lot of emacs packages store data directly into the emacs directory.
+It's best to keep things clean - and this helps us.
+[[https://github.com/emacscollective/no-littering][No Littering]] creates a fake ~etc~ and a fake ~var~ where everything
+gets thrown into.
+It's a mess inside, but if I can't see it - does it matter?
+
+#+begin_src emacs-lisp
+  (use-package no-littering
+    :ensure t
+    :demand t
+    :init
+    (setq no-littering-etc-directory (expand-file-name ".etc/" user-emacs-directory)
+          no-littering-var-directory (expand-file-name ".var/" user-emacs-directory))
+    :config
+    (setq auto-save-file-name-transforms
+          `((".*" ,(no-littering-expand-var-file-name "auto-save/") t))
+          custom-file (no-littering-expand-etc-file-name "custom.el")))
+#+end_src
+
+That's a bunch of things.
+~:demand t~ makes sure the load is immediate. The default is to defer.
+The directory setup ensures ~etc~ and ~var~ are hidden directories.
+
+We also setup autosave and customization in those dirs.
+
+Here's the key reason why things didn't work well last time:
+No littering was async and we started doing things before it finished
+installing...
+
+This fixes that.
+
+#+begin_src emacs-lisp
+  (elpaca-wait)
+#+end_src
