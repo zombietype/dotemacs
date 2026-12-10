@@ -1,4 +1,4 @@
-;;; init.el --- Init file for Zombietype's config.  -*- lexical-binding: t; -*- 
+;;; init.el --- Init file for Zombietype's config.  -*- lexical-binding: nil; -*- 
 ;;; zombietype's config
 
 ;;; Commentary:

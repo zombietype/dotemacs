@@ -1,4 +1,4 @@
-;;; early-init.el --- Early init config for zombietype's emacs.   -*- lexical-binding: t -*-
+;;; early-init.el --- Early init config for zombietype's emacs.   -*- lexical-binding: nil -*-
 
 ;;; Commentary:
 ;;; Zombie:Type's Early Init

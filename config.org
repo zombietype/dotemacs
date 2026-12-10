@@ -1,4 +1,4 @@
-#+title: Zombietype's Literate GNU Emacs Config
+ #+title: Zombietype's Literate GNU Emacs Config
 #+author: zombietype
 #+email: rex16saddler@gmail.com
 #+startup: show2levels
@@ -9,11 +9,19 @@
 Most of this is basic setup for getting things off the ground.
 These usually should not require too much maintenance.
 
+** Lexical Binding
+
+Emacs 31 onwards, this is forced. Emacs will move to lexical as default.
+
+#+begin_src emacs-lisp
+  ;; -*- lexical-binding: nil -*- 
+#+end_src
+
 ** Package Manager
 
 I will continue using [[https://github.com/progfolio/elpaca][Elpaca]].
-This time, I need to be careful with the asynchrony, with proper
-~after~ and ~config~ blocks etc.
+This time, I need to be careful with the asynchrony, with proper ~after~ and
+~config~ blocks etc.
 
 *** Installation
 This is a copy paste from the [[https://github.com/progfolio/elpaca#installer][Elpaca installer]].
@@ -60,10 +68,9 @@ This is a copy paste from the [[https://github.com/progfolio/elpaca#installer][E
 
 *** Symlinking for Windows
 
-I also use my configuration for Windows, which does not support
-symlinks.
-That has it's own special config.
-We'll take the BOGO and add ~ms-dos~ support... just in case.
+I also use my configuration for Windows, which does not support symlinks.
+That has it's own special config. We'll take the BOGO and add ~ms-dos~ support
+just in case.
 
 #+begin_src emacs-lisp
   (when
@@ -73,8 +80,8 @@ We'll take the BOGO and add ~ms-dos~ support... just in case.
 
 *** Support for use-package
 
-~use-package~ is a convenient interface instead of manually fetching
-and using with ~require~.
+~use-package~ is a convenient interface instead of manually fetching and using
+with ~require~.
 ~elpaca~ supports it, just need to configure it.
 
 #+begin_src emacs-lisp
@@ -93,9 +100,8 @@ we can start actually doing the packages.
 ** No Littering
 
 A lot of emacs packages store data directly into the emacs directory.
-It's best to keep things clean - and this helps us.
-[[https://github.com/emacscollective/no-littering][No Littering]] creates a fake ~etc~ and a fake ~var~ where everything
-gets thrown into.
+It's best to keep things clean - and this helps us. [[https://github.com/emacscollective/no-littering][No Littering]] creates a
+fake ~etc~ and a fake ~var~ where everything gets thrown into.
 It's a mess inside, but if I can't see it - does it matter?
 
 #+begin_src emacs-lisp
@@ -118,11 +124,466 @@ The directory setup ensures ~etc~ and ~var~ are hidden directories.
 We also setup autosave and customization in those dirs.
 
 Here's the key reason why things didn't work well last time:
-No littering was async and we started doing things before it finished
-installing...
+No littering was async and the other packages were configured before it finished
+installing.
 
-This fixes that.
+The elpaca wait fixes it.
 
 #+begin_src emacs-lisp
   (elpaca-wait)
 #+end_src
+
+** Basic Customizations
+
+These are the non-plugin customizations that I make. Usually changing defaults
+or dropping things I don't like/need in my personal config.
+
+*** Remove UI Elements
+
+I don't need the menu bar since I mostly drive this with the keyboard.
+If at all I need something, it's the command with ~M-x~.
+
+#+begin_src emacs-lisp
+  (tool-bar-mode -1)
+#+end_src
+
+Scroll bar is similarly unused since I jump around with line numbers or by
+searching for what I want.
+
+#+begin_src emacs-lisp
+  (scroll-bar-mode -1)
+#+end_src
+
+* RICE
+
+** Fonts
+
+This is a text editor (allegedly) and thus, text and fonts must be the highest
+priority.
+
+*** Fontaine
+
+[[https://protesilaos.com/emacs/fontaine][Fontaine]] helps create font configurations that can simply be loaded as required.
+Thank ~prot~ and his /emacs-foo/!
+
+All fonts are ~monaspace~, with *Neon* doing the heavy lifting.
+~large~ simply exists for avoiding having to fiddle with fonts.
+
+#+begin_src emacs-lisp
+  (use-package fontaine
+    :ensure t
+    :config
+    (fontaine-set-preset (or (fontaine-restore-latest-preset) 'regular))
+    (fontaine-mode 1)
+    :custom
+    (fontaine-presets '((regular
+                         :default-family "Monaspace Neon Frozen"
+                         :default-height 110
+                         :fixed-pitch-family "Monaspace Neon Frozen"
+                         :variable-pitch-family "Monaspace Argon Frozen"
+                         :fixed-pitch-serif-family "Monaspace Xenon Frozen"
+                         :bold-family "Monaspace Neon Frozen"
+                         :bold-weight bold
+                         :italic-family "Monaspace Neon Frozen"
+                         :italic-slant italic
+                         :mode-line-active-family "Monaspace Neon Frozen"
+                         :mode-line-active-weight bold
+                         :line-spacing 1)
+                        (funky-comments
+                         :inherit regular
+                         :italic-family "Monaspace Radon Frozen")
+                        (large
+                         :inherit regular
+                         :default-height 160))))
+#+end_src
+
+*** Ligatures
+
+Ain't beauty delicious? Don't we want pretty things?
+Some want pearls, some want cars, me, I want /ligatures/.
+
+*NOTE:* Only for _FiraCode Nerd Font_.
+
+#+BEGIN_SRC emacs-lisp
+  (use-package ligature
+    :ensure t
+    :config
+    ;; All modes
+    (ligature-set-ligatures 't '("www" "->" "<-" "=>" "<->" "<=>" "<=" ">=" "!=" "..." "->>"
+                                 ("0" (rx (and "x" (+ (in "A-F" "a-f" "0-9")))))))
+    ;; Programming only
+    (ligature-set-ligatures 'prog-mode
+                            '(;; == === ==== => =| =>>=>=|=>==>> ==< =/=//=// =~
+                              ;; =:= =!=
+                              ("=" (rx (+ (or ">" "<" "|" "/" "~" ":" "!" "="))))
+                              ;; ;; ;;;
+                              (";" (rx (+ ";")))
+                              ;; && &&&
+                              ("&" (rx (+ "&")))
+                              ;; !! !!! !. !: !!. != !== !~
+                              ("!" (rx (+ (or "=" "!" "\." ":" "~"))))
+                              ;; ?? ??? ?:  ?=  ?.
+                              ("?" (rx (or ":" "=" "\." (+ "?"))))
+                              ;; %% %%%
+                              ("%" (rx (+ "%")))
+                              ;; |> ||> |||> ||||> |] |} || ||| |-> ||-||
+                              ;; |->>-||-<<-| |- |== ||=||
+                              ;; |==>>==<<==<=>==//==/=!==:===>
+                              ("|" (rx (+ (or ">" "<" "|" "/" ":" "!" "}" "\]"
+                                              "-" "=" ))))
+                              ;; \\ \\\ \/
+                              ("\\" (rx (or "/" (+ "\\"))))
+                              ;; ++ +++ ++++ +>
+                              ("+" (rx (or ">" (+ "+"))))
+                              ;; :: ::: :::: :> :< := :// ::=
+                              (":" (rx (or ">" "<" "=" "//" ":=" (+ ":"))))
+                              ;; // /// //// /\ /* /> /===:===!=//===>>==>==/
+                              ("/" (rx (+ (or ">"  "<" "|" "/" "\\" "\*" ":" "!"
+                                              "="))))
+                              ;; .. ... .... .= .- .? ..= ..<
+                              ("\." (rx (or "=" "-" "\?" "\.=" "\.<" (+ "\."))))
+                              ;; -- --- ---- -~ -> ->> -| -|->-->>->--<<-|
+                              ("-" (rx (+ (or ">" "<" "|" "~" "-"))))
+                              ;; *> */ *)  ** *** ****
+                              ("*" (rx (or ">" "/" ")" (+ "*"))))
+                              ;; www wwww
+                              ("w" (rx (+ "w")))
+                              ;; <> <!-- <|> <: <~ <~> <~~ <+ <* <$ </  <+> <*>
+                              ;; <$> </> <|  <||  <||| <|||| <- <-| <-<<-|-> <->>
+                              ;; <<-> <= <=> <<==<<==>=|=>==/==//=!==:=>
+                              ;; << <<< <<<<
+                              ("<" (rx (+ (or "\+" "\*" "\$" "<" ">" ":" "~"  "!"
+                                              "-"  "/" "|" "="))))
+                              ;; >: >- >>- >--|-> >>-|-> >= >== >>== >=|=:=>>
+                              ;; >> >>> >>>>
+                              (">" (rx (+ (or ">" "<" "|" "/" ":" "=" "-"))))
+                              ;; #: #= #! #( #? #[ #{ #_ #_( ## ### #####
+                              ("#" (rx (or ":" "=" "!" "(" "\?" "\[" "{" "_(" "_"
+                                           (+ "#"))))
+                              ;; ~~ ~~~ ~=  ~-  ~@ ~> ~~>
+                              ("~" (rx (or ">" "=" "-" "@" "~>" (+ "~"))))
+                              ;; __ ___ ____ _|_ __|____|_
+                              ("_" (rx (+ (or "_" "|"))))
+                              ;; Fira code: 0xFF 0x12
+                              ("0" (rx (and "x" (+ (in "A-F" "a-f" "0-9")))))
+                              ;; Fira code:
+                              "Fl"  "Tl"  "fi"  "fj"  "fl"  "ft"
+                              ;; The few not covered by the regexps.
+                              "{|"  "[|"  "]#"  "(*"  "}#"  "$>"  "^="))
+    (global-ligature-mode t))
+#+END_SRC
+
+**** Font/Ligature Test
+
+Regular
+/Italic/
+*Bold*
+_Underline_
+~code~
++StrikeThrough+
+=verbatim=
+:keyword:
+Ligature != -> => ... ;; 0x124 0xA1C3E
+
+** Layout
+
+The layout of the window and text helps visibility and reading.
+
+*** Frame
+
+The default emacs goes border to border, which is a little too much.
+A slight approx 10px border looks pleasant.
+
+#+begin_src emacs-lisp
+  (set-frame-parameter (selected-frame) 'internal-border-width 10)
+  (add-to-list 'default-frame-alist '(internal-border-width . 10))
+#+end_src
+
+*** Mode line
+
+The emacs mode line is pretty bare-bones.
+I prefer to have a [[https://gitlab.com/jessieh/mood-line][mood-line]] which is simple enough for now.
+I may try out moody with minions later.
+
+#+begin_src emacs-lisp
+  (use-package mood-line
+    :ensure t
+    :config
+    (mood-line-mode)
+    :custom
+    (mood-line-glyph-alist mood-line-glyphs-fira-code))
+#+end_src
+
+** Theme
+
+Theming sets up the color and vibe of the editor.
+Over the time, I've run through a list of them, but I've mostly settled down to
+using [[https://github.com/protesilaos/ef-themes][ef-themes]] by prot.
+
+#+begin_src emacs-lisp
+  (use-package ef-themes
+    :ensure t
+    :config
+    (load-theme 'ef-eagle :no-confirm))
+#+end_src
+
+* General
+
+** Dashboard
+
+I like opening emacs to a nice dashboard with all the relevant information in one place.
+Perhaps at some point I will get rid of it.
+For now, it's good.
+
+#+begin_src emacs-lisp
+  (use-package dashboard
+    :ensure t
+    :hook ((elpaca-after-init . dashboard-insert-startupify-lists)
+           (elpaca-after-init . dashboard-initialize))
+    :custom
+    (initial-buffer-choice (lambda ()
+                             (get-buffer-create dashboard-buffer-name)
+                             (dashboard-open)))
+    (dashboard-banner-logo-title "zombie-type emacs!")
+    (dashboard-startup-banner (expand-file-name "emacs.png" user-emacs-directory))
+    (dashboard-footer-messages
+     '("“Whatever you are, be a good one.” ― Abraham Lincoln"
+       "“Yesterday is history, Tomorrow is a mystery, but today is a gift. That is why it is called the present.” ― Master Oogway"
+       "“Man, never made any material as resilient as the human spirit.” ― Bernard Williams"
+       "“I didn’t fail the test. I just found 100 ways to do it wrong.” ― Benjamin Franklin"
+       "“A person who never made a mistake never tried anything new.” ― Albert Einstein"
+       "“No matter what people tell you, words and ideas can change the world.” ― Robin Williams"
+       "“Be yourself; everyone else is already taken.” ― Oscar Wilde"
+       "“Time is a created thing. To say, ‘I don't have time’, is like saying, ‘I don't want to.’” ― Lao Tzu"
+       "“Never regret anything that made you smile.” ― Mark Twain"
+       "“No act of kindness, no matter how small, is ever wasted.” ― Aesop"
+       "“Happiness depends upon ourselves.” ― Aristotle"
+       "“Our truest life is when we are in dreams awake.” ― Henry David Thoreau"
+       "“Knowledge is like brackish water at the bottom of an old vase unless it flows somewhere.” ― Elif Shafak"
+       "“When one of us says, ‘Look, there's nothing out there,’ what we are really saying is, ‘I cannot see’” ― John Green"
+       "“It is never too late to be what you might have been” ― George Elliot"
+       "“Be so good they can't ignore you.” ― Steve Martin"
+       "“To live will be an awfully big adventure.” ― Peter Pan"
+       "“There is no substitute for hard work” ― Thomas Edison"
+       "“Learning is a weightless treasure you can always carry easily.” – Chinese Proverb"
+       "“In the midst of chaos, there is also opportunity” ― Sun-Tzu"
+       "“Sometimes even to live is an act of courage.” ― Seneca"
+       "“Luck is what happens when preparation meets opportunity.” ― Seneca"
+       "“Laugh as much as you breathe and love as long as you live.” – Johnny Depp"
+       "“You must expect great things of yourself before you can do them.” – Michael Jordan"
+       "“Mistakes are proof that you are trying.” – Unknown"
+       "“The struggle itself toward the heights is enough to fill a man's heart. One must imagine Sisyphus happy.” – Albert Camus, Myth of Sisyphus"
+       "“There is scarcely any passion without struggle.” – Albert Camus, Myth of Sisyphus"
+       "“All we have to decide is what to do with the time that is given us.” — The Fellowship of the Ring"
+       "“You have power over your mind—not outside events. Realize this, and you will find strength.” — Marcus Aurelius"
+       "“Let’s go.” (They do not move.) — Samuel Becket, Waiting for Godot"
+       "“Ever tried. Ever failed. No matter. Try again. Fail again. Fail better.” — Samuel Beckett"
+       "“We are all in the gutter, but some of us are looking at the stars.” — Oscar Wilde"
+       "“Life is what happens to you while you're busy making other plans.” — John Lennon"
+       "“We live because what else can we do?” — Anish Bhobe"
+       "“Make it work, make it right, make it fast.” — Kent Beck"
+       "“Simplicity is prerequisite for reliability.” — Edsger W. Dijkstra"
+       "“The impediment to action advances action.” — Marcus Aurelius"
+       "“Do what you can, with what you have, where you are.” — Theodore Roosevelt"
+       "“Well done is better than well said.” — Benjamin Franklin"
+       "“He who has a why to live can bear almost any how.” — Friedrich Nietzsche"
+       "“The best way out is always through.” — Robert Frost"
+       "“Act as if what you do makes a difference. It does.” — William James"
+       "“Programs must be written for people to read, and only incidentally for machines to execute.” — Harold Abelson & Gerald Jay Sussman"
+       "“The computer is incredibly fast, accurate, and stupid. Man is incredibly slow, inaccurate, and brilliant.” — attributed to various sources"
+       "“Any sufficiently advanced technology is indistinguishable from magic.” — Arthur C. Clarke"
+       "“There is no such thing as a finished configuration.” — Anonymous"
+       "“It works. Do not touch it.” — Anonymous"
+       "“Scooby Doobie Doooo!” – Scooby-Doo"
+       "“Would I rather be feared or loved? Easy. Both. I want people to be afraid of how much they love me.” – Fred (Scooby-Doo)"
+       "“May your choices reflect your hopes, not your fears.” ― Nelson Mandela"
+       "“It is not titles that honour men, but men that honour titles.” ― Niccolò Machiavelli"
+       "“Earth is filled with the ruins of empires that believed they were eternal.” ― Unknown"
+       "“Everyone sees what you appear to be, few experience what you really are.” ― Niccolò Machiavelli"))
+    (dashboard-center-content t)
+    (dashboard-projects-backend 'project-el)
+    (dashboard-vertically-center-content t)
+    (dashboard-agenda-release-buffers t)
+    (dashboard-agenda-sort-strategy '(time-up))
+    :config
+    (if-let* ((buffer (get-buffer "*scratch*")))
+        (kill-buffer buffer))
+    (add-to-list 'dashboard-items '(projects . 5))
+    (dashboard-setup-startup-hook))
+#+end_src
+
+** Autocomplete
+
+COmpletion in Region FUnction ([[https://github.com/minad/corfu][CORFU]]) package provides an in-line completion
+function that we expect by default these days.
+
+I do expect to have autocomplete available whenever I type - so I need the
+completion globally enabled.
+I prefer my use to have a ~TAB~ based completion like Visual Studio.
+Which means I expect that ~RET~ will give me a next line.
+
+I also like the autocomplete to start predicting early.
+So we set a short prefix and a small delay.
+This will have to be refined over time.
+
+#+begin_src emacs-lisp
+  (use-package corfu
+    :ensure t
+    :init
+
+    ;; Globally enable corfu.
+    ;; We use autocomplete all the time.
+    (global-corfu-mode)
+    
+    :custom
+
+    ;; Sets autocompletion instead of on-demand.
+    (corfu-auto t)
+
+    ;; 0.2 seconds of delay from start to predict.
+    (corfu-delay 0.2)
+
+    ;; Prefix length of 3, so autocomplete starts early.
+    (corfu-prefix 3)
+
+    ;; The '.' for method calls should start predicting
+    (corfu-auto-trigger ".")
+
+    ;; Pre-selects the first option in corfu for everything except directory.
+    (corfu-preselect 'directory)
+
+    ;; Does not autocomplete if you get not match, iff you didn't write a separator.
+    (corfu-quit-no-match 'separator)
+
+    :bind
+    
+    ;; Tab only completion
+    (:map corfu-map
+  	("RET" . nil)))
+#+end_src
+
+This causes a conflict between the ~TAB~ for indent and the ~TAB~ for
+autocomplete.
+So, we tell emacs that ~TAB~ will always indent, except in case of completion.
+
+#+begin_src emacs-lisp
+  (use-package emacs
+    :custom
+    (tab-always-indent 'complete))
+#+end_src
+
+** Minibuffer Completion
+
+However, the autocomplete more-or-less requires you to remember the available
+commands.
+Minibuffer is pretty useful for most of the interactions with ~emacs~.
+So minibuffer completion providing options is quite helpful.
+
+*** Interactive Completion
+
+[[https://github.com/minad/vertico][Vertico]] provides eager completion for minibuffer options.
+So, ~M-x~ will now provide a list of options that can match.
+It's a pretty simple setup.
+
+#+begin_src emacs-lisp
+  (use-package vertico
+    :ensure t
+    :demand t
+    :init
+    (vertico-mode))
+#+end_src
+
+~savehist~ allows storing history between the sessions.
+
+#+begin_src emacs-lisp
+  (use-package savehist
+    :init
+    (savehist-mode))
+#+end_src
+
+*** Extra Information for Completion
+
+Vertico just provides the list of possibilities, but not enough information to
+help know what it is that we are dealing with.
+[[https://github.com/minad/marginalia][Marginalia]] allows adding information at the margin of the minibuffer, which we
+can use to add the relevant context here.
+It pairs well with Vertico.
+
+#+begin_src emacs-lisp
+  (use-package marginalia
+    :ensure t
+    :init
+    (marginalia-mode))
+#+end_src
+
+*** Preview
+
+[[https://github.com/minad/consult][Consult]] provides previews during selection of buffers or looking for lines that
+can directly preview them instead of having to hope for the best.
+It's pretty convenient for my use.
+
+#+begin_src emacs-lisp
+  (use-package consult
+    :ensure t
+    :bind
+    (("C-x C-b" . consult-buffer)
+     ("M-g g" . consult-goto-line)
+     ("C-f" . consult-line)
+     ("C-S-f" . consult-ripgrep)))
+#+end_src
+
+*** Orderless Matching
+
+[[https://github.com/oantolin/orderless][Orderless]] provides orderless matching, where just the beginning of words are
+required, and you can write them in any order.
+So, we can do matching pretty fuzzily.
+
+#+begin_example
+mat ord
+> orderless matching 
+#+end_example
+
+There are many different styles to orderless.
+
+#+begin_src emacs-lisp
+  (use-package orderless
+    :ensure t
+    :custom
+    (completion-styles '(orderless basic))
+    (completion-category-overrides '((file (styles basic partial-completion)))))
+#+end_src
+
+* Org Mode
+
+** Org Tempo
+
+Adding blocks in org is a little annoying since we need to type out the entire
+thing.
+Org Tempo (built into emacs) allows shortcuts for this.
+
+#+begin_src emacs-lisp
+  (use-package org-tempo)
+#+end_src
+
+** Org Modern
+
+Get ~org~ to look like it belongs in the 21^{st} century.
+[[https://github.com/minad/org-modern][Org Modern]] adds prettyfication to make the different highlights etc look good.
+It does hide some 'details' like the markers when we use italics.
+But that's some function lost for a lot of form.
+
+#+begin_src emacs-lisp
+  (use-package org-modern
+    :ensure t
+    :hook
+    '((org-mode . org-modern-mode)
+      (org-agenda-finalize . org-modern-agenda))
+    :custom
+    (org-modern-hide-starts nil)
+    (org-modern-table nil)
+    (org-modern-list
+     '((?* . "•")
+       (?+ . "‣")))
+    (set-face-attribute 'org-modern-symbol nil :family "JetBrainsMono Nerd Font"))
+#+end_src
+
