@@ -1,4 +1,4 @@
- #+title: Zombietype's Literate GNU Emacs Config
+#+title: Zombietype's Literate GNU Emacs Config
 #+author: zombietype
 #+email: rex16saddler@gmail.com
 #+startup: show2levels
@@ -22,6 +22,22 @@ Emacs 31 onwards, this is forced. Emacs will move to lexical as default.
 I will continue using [[https://github.com/progfolio/elpaca][Elpaca]].
 This time, I need to be careful with the asynchrony, with proper ~after~ and
 ~config~ blocks etc.
+
+*** Clean Setup
+
+Elpaca will unfortunately use ~./var/eln-cache~ for the compilation, which
+is problematic with the reason I use ~no-littering~ for.
+
+So I configure the cache first, even before elpaca.
+
+#+begin_src emacs-lisp
+  (when (and (fboundp 'startup-redirect-eln-cache)
+             (fboundp 'native-comp-available-p)
+             (native-comp-available-p))
+    (startup-redirect-eln-cache
+     (convert-standard-filename
+      (expand-file-name  "data/var/eln-cache/" user-emacs-directory))))
+#+end_src
 
 *** Installation
 This is a copy paste from the [[https://github.com/progfolio/elpaca#installer][Elpaca installer]].
@@ -109,8 +125,8 @@ It's a mess inside, but if I can't see it - does it matter?
     :ensure t
     :demand t
     :init
-    (setq no-littering-etc-directory (expand-file-name ".etc/" user-emacs-directory)
-          no-littering-var-directory (expand-file-name ".var/" user-emacs-directory))
+    (setq no-littering-etc-directory (expand-file-name "data/etc/" user-emacs-directory)
+          no-littering-var-directory (expand-file-name "data/var/" user-emacs-directory))
     :config
     (setq auto-save-file-name-transforms
           `((".*" ,(no-littering-expand-var-file-name "auto-save/") t))
@@ -295,8 +311,8 @@ The default emacs goes border to border, which is a little too much.
 A slight approx 10px border looks pleasant.
 
 #+begin_src emacs-lisp
-  (set-frame-parameter (selected-frame) 'internal-border-width 10)
-  (add-to-list 'default-frame-alist '(internal-border-width . 10))
+  (set-frame-parameter (selected-frame) 'internal-border-width 15)
+  (add-to-list 'default-frame-alist '(internal-border-width . 15))
 #+end_src
 
 *** Mode line

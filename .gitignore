@@ -1,5 +1,6 @@
 .elpaca/
 elpaca/
+data/
 config.el
 .var/
 .etc/
