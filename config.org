@@ -170,6 +170,93 @@ searching for what I want.
   (scroll-bar-mode -1)
 #+end_src
 
+*** Allow Y/N instead of Yes/No
+
+Grinds my gears to type 'yes'.
+Luckily y-or-n is an option that just needs to be enabled.
+
+#+begin_src emacs-lisp
+  (use-package emacs
+    :init
+    (defalias 'yes-or-no-p 'y-or-n-p))
+#+end_src
+
+*** Unicode
+
+Unicode UTF8 is a fine default for modern emacs.
+
+#+begin_src emacs-lisp
+  (use-package emacs
+    :init
+    (set-charset-priority 'unicode)
+    (setq locale-coding-system 'utf-8
+          coding-system-for-read 'utf-8
+          coding-system-for-write 'utf-8)
+    (set-terminal-coding-system 'utf-8)
+    (set-keyboard-coding-system 'utf-8)
+    (set-selection-coding-system 'utf-8)
+    (prefer-coding-system 'utf-8)
+    (setq default-process-coding-system '(utf-8-unix . utf-8-unix)))
+#+end_src
+
+*** Spaces instead of tab.
+
+~go~ mode requires tabs, but it's spaces otherwise.
+We'll set to use ~indent-tab-modes~.
+
+#+begin_src emacs-lisp
+  (use-package emacs
+    :init
+    (setq-default indent-tabs-mode nil)
+    (setq-default tab-width 2))
+#+end_src
+
+*** Do not show invalid options in M-x
+
+Emacs 28 and newer: Hide commands in ~M-x~ which do not work in the current mode.
+
+#+BEGIN_SRC emacs-lisp
+  (use-package emacs
+    :init
+    (setq read-extended-command-predicate #'command-completion-default-include-p))
+#+END_SRC
+
+*** Recursive Minibuffer
+
+Support opening new minibuffers from inside existing minibuffers.
+
+#+BEGIN_SRC emacs-lisp
+  (use-package emacs
+    :init
+    (setq enable-recursive-minibuffers t))
+#+END_SRC
+
+*** CRM Indicator
+
+The ~completing-read-multiple~ (CRM) setup allows selection of multiple minibuffer choices.
+There's no way of knowing it unless you remember if the function supports it.
+So we add an indicator that says something like
+
+#+begin_example
+[CRM,] apple,mango,banana
+#+end_example
+
+where the ~CRM,~ specifies that it's CRM and ',' as separator.
+
+#+BEGIN_SRC emacs-lisp
+  (defun crm-indicator (args)
+    (cons (format "[CRM%s] %s"
+                  (replace-regexp-in-string
+                   "\\`\\[.*?]\\*\\|\\[.*?]\\*\\'" ""
+                   crm-separator)
+                  (car args))
+          (cdr args)))
+
+  (use-package emacs
+    :init
+    (advice-add #'completing-read-multiple :filter-args #'crm-indicator))
+  #+END_SRC
+
 * RICE
 
 ** Fonts
