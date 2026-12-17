@@ -648,6 +648,41 @@ There are many different styles to orderless.
     (completion-category-overrides '((file (styles basic partial-completion)))))
 #+end_src
 
+** Version Control
+
+As a programmer, version control is a key tool I use, so it follows that it
+should be a first class feature of my editor.
+
+I use multiple different tools, so appropriately I also need multiple packages.
+
+*** Git
+
+Git is pretty much the de-facto king of VCS right now, and it's fairly capable.
+[[https://magit.vc/][Magit]] is the best git experience from inside emacs, the interface is excellent.
+
+#+begin_src emacs-lisp
+  (use-package magit
+    :ensure t
+    :bind
+    (("C-x g" . magit-status)))
+#+end_src
+
+*** Jujutsu
+
+[[https://github.com/jj-vcs/jj][Jujutsu]] is the new kid on the block.
+I do like its interactions and setups, just that its support for LFS and
+submodules is a little lack-lustre.
+
+But this current repo is a ~jj~ repo.
+[[https://majutsu.org/][Majutsu]] is the main ~jj~ client inside emacs.
+
+#+begin_src emacs-lisp
+  (use-package majutsu
+    :ensure (:host github
+                   :repo "0WD0/majutsu")
+    :bind (("C-x j" . majutsu)))
+#+end_src
+
 * Org Mode
 
 ** Org Tempo
