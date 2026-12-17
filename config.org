@@ -157,7 +157,7 @@ or dropping things I don't like/need in my personal config.
 *** Remove UI Elements
 
 I don't need the menu bar since I mostly drive this with the keyboard.
-If at all I need something, it's the command with ~M-x~.
+If at all I need something, it's the command with =M-x=.
 
 #+begin_src emacs-lisp
   (tool-bar-mode -1)
@@ -213,7 +213,7 @@ We'll set to use ~indent-tab-modes~.
 
 *** Do not show invalid options in M-x
 
-Emacs 28 and newer: Hide commands in ~M-x~ which do not work in the current mode.
+Emacs 28 and newer: Hide commands in =M-x= which do not work in the current mode.
 
 #+BEGIN_SRC emacs-lisp
   (use-package emacs
@@ -244,17 +244,9 @@ So we add an indicator that says something like
 where the ~CRM,~ specifies that it's CRM and ',' as separator.
 
 #+BEGIN_SRC emacs-lisp
-  (defun crm-indicator (args)
-    (cons (format "[CRM%s] %s"
-                  (replace-regexp-in-string
-                   "\\`\\[.*?]\\*\\|\\[.*?]\\*\\'" ""
-                   crm-separator)
-                  (car args))
-          (cdr args)))
-
   (use-package emacs
     :init
-    (advice-add #'completing-read-multiple :filter-args #'crm-indicator))
+    (setq crm-prompt "[%d%s] %p"))
   #+END_SRC
 
 * RICE
@@ -427,7 +419,7 @@ using [[https://github.com/protesilaos/ef-themes][ef-themes]] by prot.
   (use-package ef-themes
     :ensure t
     :config
-    (load-theme 'ef-eagle :no-confirm))
+    (load-theme 'ef-dark :no-confirm))
 #+end_src
 
 * General
@@ -585,7 +577,7 @@ So minibuffer completion providing options is quite helpful.
 *** Interactive Completion
 
 [[https://github.com/minad/vertico][Vertico]] provides eager completion for minibuffer options.
-So, ~M-x~ will now provide a list of options that can match.
+So, =M-x= will now provide a list of options that can match.
 It's a pretty simple setup.
 
 #+begin_src emacs-lisp
