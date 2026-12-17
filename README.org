@@ -1,0 +1,11 @@
+#+title: Config for ZT's emacs.
+#+date: <2026-12-17 Thu>
+#+author: zombietype
+
+This is my personal emacs configuration, purpose built and managed for myself.
+I prefer to log everything down in the [[./config.org][config.org]] file.
+
+This is technically the second ~emacs~ config I am writing after the first one
+got a little out of hand.
+
+I've learnt a lot since then and see some value in starting from scratch again.
