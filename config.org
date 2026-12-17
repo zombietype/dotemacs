@@ -692,6 +692,20 @@ But this current repo is a ~jj~ repo.
     :bind (("C-x j" . majutsu)))
 #+end_src
 
+** Text Navigation
+
+[[https://github.com/abo-abo/avy][Avy]] allows jumping around a window to any of the text on the screen.
+It can be lines, words, or even just characters with some nice jumping commands.
+
+#+begin_src emacs-lisp
+  (use-package avy
+    :ensure  t
+    :bind (("M-j" . avy-goto-char-timer)))
+#+end_src
+
+There's a nice post that says [[https://karthinks.com/software/avy-can-do-anything/][Avy can do anything]].
+I've not set up that entire thing yet.
+
 * Org Mode
 
 I used a ton of org-mode during my PhD, and I don't see why I will stop using it
@@ -789,4 +803,5 @@ I have already installed:
 + c
 + c++
 + elisp
+
 
