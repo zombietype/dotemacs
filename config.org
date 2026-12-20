@@ -281,18 +281,18 @@ All fonts are ~monaspace~, with *Neon* doing the heavy lifting.
                          :default-family "Monaspace Neon Frozen"
                          :default-height 110
                          :fixed-pitch-family "Monaspace Neon Frozen"
-                         :variable-pitch-family "Monaspace Argon Frozen"
+                         :variable-pitch-family "Monaspace Neon Var"
                          :fixed-pitch-serif-family "Monaspace Xenon Frozen"
-                         :bold-family "Monaspace Neon Frozen"
+                         :bold-family "Monaspace Neon NF"
                          :bold-weight bold
-                         :italic-family "Monaspace Neon Frozen"
+                         :italic-family "Monaspace Neon NF"
                          :italic-slant italic
-                         :mode-line-active-family "Monaspace Neon Frozen"
+                         :mode-line-active-family "Monaspace Neon NF"
                          :mode-line-active-weight bold
                          :line-spacing 1)
                         (funky-comments
                          :inherit regular
-                         :italic-family "Monaspace Radon Frozen")
+                         :italic-family "Monaspace Radon NF")
                         (large
                          :inherit regular
                          :default-height 160))))
