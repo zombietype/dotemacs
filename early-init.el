@@ -21,10 +21,12 @@
 (push '(font . "FiraCode Nerd Font Mono-10")
       default-frame-alist)
 
-(when (fboundp 'startup-redirect-eln-cache)
+(when (and (fboundp 'startup-redirect-eln-cache)
+           (fboundp 'native-comp-available-p)
+           (native-comp-available-p))
   (startup-redirect-eln-cache
    (convert-standard-filename
-    (expand-file-name  "var/eln-cache/" user-emacs-directory))))
+    (expand-file-name  "data/var/eln-cache/" user-emacs-directory))))
 
 (provide 'early-init)
 ;;; early-init.el ends here
