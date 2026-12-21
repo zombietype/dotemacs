@@ -806,5 +806,63 @@ I have already installed:
 + c
 + c++
 + elisp
+** Project Management
 
+I'm using =project.el= for project handling. It's built into emacs.
+
+Using improvements logged into this [[https://andreyor.st/posts/2022-07-16-project-el-enhancements/][blog]] which sets things up.
+
+Adding a custom file set which marks what are the roots of a project marker.
+
+#+begin_src emacs-lisp
+  (defcustom zt/project-root-markers
+    '("Cargo.toml"            ;; Rust
+      "compile_commands.json" ;; clangd for C/C++
+      "project.clj"           ;; Clojure
+      ".jj"                   ;; JujutsuVCS repo
+      ".git");                ;; Git Repo.
+    "Files or directories that indicate the root of a project."
+    :type '(repeat string)
+    :group 'project)
+#+end_src
+
+For a given path we need to check if it's contains the root marker.
+Just iterate over each root marker type and check if that file exists.
+
+#+begin_src emacs-lisp
+  (defun zt/project-root-p (path)
+    "Check if the current path has any of the project root markers."
+    (cl-some
+     (lambda (x)
+       (file-exists-p (concat path x)))
+     zt/project-root-markers))
+#+end_src
+
+Finally, we want to search upwards so that we can find the path that is the
+current project.
+=locate-dominating-file= already provides that.
+
+#+begin_src emacs-lisp
+  (defun zt/project-find-root (path)
+    "Search upwards from the path for `zt/project-root-markers'."
+    (when-let ((root (locate-dominating-file path #'zt/project-root-p)))
+      (cons 'transient (expand-file-name root))))
+#+end_src
+
+Finally, we start with the configuration of =project.el= and the binding.s
+We also want to make submodule projects of their own so we set the
+=project-vc-submodules= variable to =nil=.
+There's a built-in project finder that I will not break. Instead, we will just
+add our stuff as a fallback.
+
+#+begin_src emacs-lisp
+  (use-package project
+    :init
+    ;; Do not merge submodules into the main project.
+    (setq project-vc-merge-submodules nil)
+    
+    :config
+    ;; Append our find-root function as a fallback.
+    (add-to-list 'project-find-functions #'zt/project-find-root t))
+#+end_src
 
