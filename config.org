@@ -695,6 +695,15 @@ Git is pretty much the de-facto king of VCS right now, and it's fairly capable.
     (("C-x g" . magit-status)))
 #+end_src
 
+[[https://codeberg.org/pidu/git-timemachine][git-timemachine]] is effectively a =git blame=-like setup inside =emacs= itself.
+
+#+begin_src emacs-lisp
+  (use-package git-timemachine
+    :ensure t
+    :bind ("C-x v t" . git-timemachine-toggle)
+    :commands git-timemachine)
+#+end_src
+
 *** Jujutsu
 
 [[https://github.com/jj-vcs/jj][Jujutsu]] is the new kid on the block.
