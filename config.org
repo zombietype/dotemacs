@@ -13,8 +13,11 @@ These usually should not require too much maintenance.
 
 Emacs 31 onwards, this is forced. Emacs will move to lexical as default.
 
+We are turning on lexical binding explicitly here.
+The rewrite of this config allows me to ensure this is not an issue.
+
 #+begin_src emacs-lisp
-  ;; -*- lexical-binding: nil -*- 
+  ;; -*- lexical-binding: t; -*- 
 #+end_src
 
 ** Package Manager
