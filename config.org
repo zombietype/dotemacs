@@ -152,15 +152,6 @@ The elpaca wait fixes it.
   (elpaca-wait)
 #+end_src
 
-While technically not a =no-littering= config, it is important to move this directory off
-into the =data/= directory as well.
-
-#+begin_src emacs-lisp
-  (use-package emacs
-    :init
-    (setq org-persist-directory (expand-file-name "data/var/org-persist" user-emacs-directory)))
-#+end_src
-
 ** Basic Customizations
 
 These are the non-plugin customizations that I make. Usually changing defaults
@@ -787,6 +778,42 @@ I used a ton of org-mode during my PhD, and I don't see why I will stop using it
 now. It's incredibly good for outlining, note-taking and general literate
 programming that is still useful. Specifically when coupled with agenda and
 org-roam.
+
+** General Settings
+
+We want org to use certain settings that make it look pretty/work towards
+convenience instead of exact correctness.
+
+*** Move to Heading Start/End
+
+We expect =C-a= and =C-e= in a heading to move to right before heading and
+right after the heading instead of before the =**= and after the tags.
+So we ask org to use the special versions.
+
+#+begin_src emacs-lisp
+  (setq org-special-ctrl-a/e t)
+#+end_src
+
+*** Insert Heading based on Content
+
+Insert heading will, when =nil= will directly insert /right there/. Setting
+=t= will ensure that we insert the heading after all the content ends, as a
+next heading
+
+#+begin_src emacs-lisp
+  (setq org-insert-heading-respect-content t)
+#+end_src
+
+*** Styling for markers
+
+All the editing markers in =org= currently just show up on screen, but it's
+prettier to hide it. It's pretty clear based on the styling and the color itself.
+We also want some pretty entities.
+
+#+begin_src emacs-lisp
+  (setq org-hide-emphasis-markers t
+        org-pretty-entities t)
+#+end_src
 
 ** Org Tempo
 
