@@ -964,4 +964,17 @@ add our stuff as a fallback.
     ;; Append our find-root function as a fallback.
     (add-to-list 'project-find-functions #'zt/project-find-root t))
 #+end_src
+** Language Server Protocol
 
+I am using =lsp-mode= for the language server protocol (LSP) support.
+=emacs= supports =eglot= as a built-in LSP client, but =lsp-mode= is more feature
+complete and I think it would be a fun experience to try it out.
+
+#+begin_src emacs-lisp
+  (use-package lsp-mode
+    :ensure t
+    :init
+    (setq lsp-keymap-prefix "C-c l")
+    :commands
+    lsp)
+#+end_src
