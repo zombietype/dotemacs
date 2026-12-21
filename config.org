@@ -152,6 +152,15 @@ The elpaca wait fixes it.
   (elpaca-wait)
 #+end_src
 
+While technically not a =no-littering= config, it is important to move this directory off
+into the =data/= directory as well.
+
+#+begin_src emacs-lisp
+  (use-package emacs
+    :init
+    (setq org-persist-directory (expand-file-name "data/var/org-persist" user-emacs-directory)))
+#+end_src
+
 ** Basic Customizations
 
 These are the non-plugin customizations that I make. Usually changing defaults
