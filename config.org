@@ -608,6 +608,22 @@ It's a pretty simple setup.
     (savehist-mode))
 #+end_src
 
+=vertico= has a multiform mode that allows a per-command or
+per-category specialization to the vertico menu.
+
+#+begin_src emacs-lisp
+  (use-package vertico-multiform
+    :ensure t
+    :init
+    (vertico-multiform-mode 1)
+    :config
+    (setq vertico-multiform-commands
+          '((consult-imenu buffer indexed)))
+    (setq vertico-multiform-categories
+          '((consult-grep buffer)
+            (embark-keybinding grid))))
+#+end_src
+
 *** Extra Information for Completion
 
 Vertico just provides the list of possibilities, but not enough information to
@@ -708,6 +724,44 @@ It can be lines, words, or even just characters with some nice jumping commands.
 
 There's a nice post that says [[https://karthinks.com/software/avy-can-do-anything/][Avy can do anything]].
 I've not set up that entire thing yet.
+
+** Contextual Actions
+
+[[https://github.com/oantolin/embark][Embark]] provides contextual actions using keyboard (something like a right-click
+menu).
+I'm not setting it up too much for now - just a basic =embark-act= setup.
+Specifically refer to [[https://github.com/oantolin/embark#creating-your-own-keymaps][Embark: Creating your own keymaps]] to add specific keymaps
+for frequent operations.
+Might be worth it to route almost all the usual task through =embark=.
+
+#+begin_src emacs-lisp
+  (use-package embark
+    :ensure t
+    :bind
+    (("C-." . embark-act)
+     ("C-;" . embark-dwim)
+     ("C-h B" . embark-bindings))
+    :init
+    (setq prefix-help-command #'embark-prefix-help-command)
+    (setq embark-quit-after-action '((kill-buffer . t) (t . nil)))
+    (setq embark-indicators
+          '(embark-mixed-indicator
+            embark-highlight-indicator
+            embark-isearch-highlight-indicator))
+    :config
+    (add-to-list 'display-buffer-alist
+                 '("\\`\\*Embark Collect \\(Live\\|Completions\\)\\*"
+                   nil
+                   (window-parameters (mode-line-format . none)))))
+#+end_src
+
+=embark= also has =consult= integration, which we only need to install.
+It will configure itself.
+
+#+begin_src emacs-lisp
+  (use-package embark-consult
+    :ensure t)
+#+end_src
 
 * Org Mode
 
