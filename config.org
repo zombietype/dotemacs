@@ -1025,6 +1025,18 @@ gives us inline hints etc.
           ("<f12>" . lsp-ui-peek-find-definitions)))
 #+end_src
 
+** Flycheck
+
+[[https://www.flycheck.org/en/latest/][Flycheck]] provides on the fly syntax checking by hooking up with the LSP etc.
+
+#+begin_src emacs-lisp
+  (use-package flycheck
+    :ensure t
+    :init
+    (global-flycheck-mode)
+    (global-flycheck-lsp-mode 1))
+#+end_src
+
 ** Rust
 
 Simply integrate =rust-mode= with =lsp-mode= to support the language using LSP.
