@@ -1007,3 +1007,18 @@ gives us inline hints etc.
           ("<f11>" . lsp-ui-peek-find-references)
           ("<f12>" . lsp-ui-peek-find-definitions)))
 #+end_src
+
+** Rust
+
+Simply integrate =rust-mode= with =lsp-mode= to support the language using LSP.
+We just need to have =rust-analyzer= installed and available.
+
+#+begin_src emacs-lisp
+  (use-package rust-mode
+    :ensure t
+    :init
+    (setq rust-mode-treesitter-derive t)
+    :hook
+    (rust-mode . lsp))
+#+end_src
+
