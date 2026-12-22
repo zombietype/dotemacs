@@ -772,6 +772,23 @@ It will configure itself.
     :ensure t)
 #+end_src
 
+** Direnv
+
+[[https://direnv.net/][Direnv]] allows adding per directory environment variables, and integrates well
+with =nix flake=. So we can just pop into a directory and let direnv handle
+doing the =nix develop= environment setup for us.
+I use this extensively on =NixOS= so supporting this in emacs becomes important,
+especially since the compiler might change under the hood.
+[[https://github.com/wbolster/emacs-direnv][emacs-direnv]] package provides support for =emacs= to automatically use direnv
+when moving into a directory like we do on the shell.
+
+#+begin_src emacs-lisp
+  (use-package direnv
+    :ensure t
+    :config
+    (direnv-mode))
+#+end_src
+
 * Org Mode
 
 I used a ton of org-mode during my PhD, and I don't see why I will stop using it
