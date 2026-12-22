@@ -966,7 +966,7 @@ add our stuff as a fallback.
 #+end_src
 ** Language Server Protocol
 
-I am using =lsp-mode= for the language server protocol (LSP) support.
+I am using [[https://emacs-lsp.github.io][lsp-mode]] for the language server protocol (LSP) support.
 =emacs= supports =eglot= as a built-in LSP client, but =lsp-mode= is more feature
 complete and I think it would be a fun experience to try it out.
 
@@ -977,4 +977,33 @@ complete and I think it would be a fun experience to try it out.
     (setq lsp-keymap-prefix "C-c l")
     :commands
     lsp)
+#+end_src
+
+I also want to add a [[https://github.com/emacs-lsp/lsp-ui][lsp-ui]] which adds additional UI elements to =lsp-mode= which
+gives us inline hints etc.
+=lsp-mode= automatically enables this, so it just needs to be installed.
+
+#+begin_src emacs-lisp
+  (use-package lsp-ui
+    :ensure t
+    :hook
+    (lsp-mode . lsp-ui-mode)
+    :custom
+    ;; Peek
+    (lsp-ui-peek-enable t)
+
+    ;; Sideline
+    (lsp-ui-sideline-show-hover t)
+    (lsp-ui-sideline-show-code-actions t)
+    (lsp-ui-sideline-delay 0.5)
+
+    ;; Documentation
+    (lsp-ui-doc-enable t)
+    (lsp-ui-doc-delay 0.1)
+    
+    :bind
+    (:map lsp-ui-mode-map
+          ("<f10>" . lsp-ui-doc-glance)
+          ("<f11>" . lsp-ui-peek-find-references)
+          ("<f12>" . lsp-ui-peek-find-definitions)))
 #+end_src
