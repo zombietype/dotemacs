@@ -864,6 +864,76 @@ But that's some function lost for a lot of form.
     (set-face-attribute 'org-modern-symbol nil :family "JetBrainsMono Nerd Font"))
 #+end_src
 
+** Denote
+
+I used to used to use =org-roam= as a linked note taking setup, which supported
+connected notes through my PhD.
+It was nice, but lately I think that the [[https://protesilaos.com/emacs/denote][denote]] package by =prot= will probably
+work better.
+
+#+begin_src emacs-lisp
+  (use-package denote
+    :ensure t
+    
+    :hook
+    (dired-mode . denote-dired-mode)
+    (text-mode . denote-fontify-links-mode)
+    
+    :bind
+    (:map global-map
+     ("C-c n n" . denote)
+     ("C-c n N" . denote-type)
+     ("C-c n r" . denote-rename-file)
+     ("C-c n l" . denote-link)
+     ("C-c n b" . denote-backlink)
+     ("C-c n d" . denote-dired))
+    
+    :config
+    (setq denote-directory (expand-file-name "~/Notes/"))
+    (denote-rename-buffer-mode 1)
+    (setq denote-known-keywords '("emacs" "philosophy" "research" "graphics" "games"))
+    (setq denote-sort-keywords t)
+    (setq denote-prompts '(title keywords))
+    (setq denote-date-prompt-use-org-read-date t)
+    (setq denote-buffer-name-prefix "[Denote] ")
+    (setq denote-rename-confirmations '(rewrite-front-matter modify-file-name)))
+#+end_src
+
+Since I use =consult= for preview, [[https://github.com/protesilaos/consult-denote][consult-denote]] is a no-brainer.
+This enables the basic previews I come to expect from =consult= in all the other
+scenarios.
+
+#+begin_src emacs-lisp
+  (use-package consult-denote
+    :ensure t
+    :bind
+    (("C-c n f" . consult-denote-find)
+     ("C-c n g" . consult-denote-grep))
+    :config
+    (consult-denote-mode 1))
+#+end_src
+
+I also like the graph drawing and connection visualization offered by
+=org-roam-ui= which is available for =denote= through [[https://github.com/pprevos/denote-explore/][denote-explore]] package.
+I'm not adding any direct keybindings here - but I ought to add them in
+=embark= later.
+
+I've dropped a lot of settings that were used in the README, so refer
+to that if required.
+
+#+begin_src emacs-lisp
+  (use-package denote-explore
+    :ensure t
+    :custom
+    ;; Where to store network data and in which format
+    (denote-explore-network-directory (expand-file-name "~/Notes/"))
+    (denote-explore-network-filename "denote-network")
+    (denote-explore-network-format 'd3.js)
+    (denote-explore-network-d3-colours 'schemeObservable10)
+    (denote-explore-network-d3-js "https://d3js.org/d3.v7.min.js")
+    (denote-explore-network-graphviz-filetype 'svg))
+#+end_src
+
 * Programming
 
 As a programmer, programming language setup is an important aspect of emacs'
