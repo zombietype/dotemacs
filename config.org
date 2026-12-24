@@ -20,6 +20,40 @@ The rewrite of this config allows me to ensure this is not an issue.
   ;; -*- lexical-binding: t; -*- 
 #+end_src
 
+** Platform Dependent Utilities
+
+=emacs= depends on the underlying utilities of the platform, and a few other
+things which are pretty /linux-y/.
+Which is fine until you get onto windows.
+
+Overall, that means we need some flags and some cross platform utility abstractions
+at times.
+
++ We will need to know what OS we are on, so we set the necessary vars here.
+
+#+begin_src emacs-lisp
+  (defconst zt/is-windows
+    (eq system-type 'windows-nt)
+    "Set to t if on windows.")
+#+end_src
+
++ We'll treat linux the same way even though it's the default here.
+
+#+begin_src emacs-lisp
+  (defconst zt/is-linux
+    (eq system-type 'gnu/linux)
+    "Set to t if on linux.")
+#+end_src
+
++ We also need to know if some utilities are available on the platform.
+  - =direnv= is used to set directory level environments and can be required.
+
+#+begin_src emacs-lisp
+  (defconst zt/direnv-found-flag
+    (executable-find "direnv")
+    "Set to t if direnv is found on path.")
+#+end_src
+
 ** Package Manager
 
 I will continue using [[https://github.com/progfolio/elpaca][Elpaca]].
@@ -92,9 +126,7 @@ That has it's own special config. We'll take the BOGO and add ~ms-dos~ support
 just in case.
 
 #+begin_src emacs-lisp
-  (when
-      (member system-type '(ms-dos windows-nt))
-    (elpaca-no-symlink-mode))
+  (when zt/is-windows (elpaca-no-symlink-mode))
 #+end_src
 
 *** Support for use-package
@@ -597,8 +629,7 @@ It's a pretty simple setup.
     :ensure t
     :demand t
     :init
-    (vertico-mode)
-    (vertico-reverse-mode 1))
+    (vertico-mode))
 #+end_src
 
 ~savehist~ allows storing history between the sessions.
@@ -787,6 +818,7 @@ when moving into a directory like we do on the shell.
 #+begin_src emacs-lisp
   (use-package direnv
     :ensure t
+    :if zt/direnv-found-flag
     :config
     (direnv-mode))
 #+end_src
@@ -916,6 +948,10 @@ scenarios.
 #+begin_src emacs-lisp
   (use-package consult-denote
     :ensure t
+    :init
+    :custom
+    (consult-denote-grep-command #'consult-ripgrep)
+    (consult-denote-find-command #'consult-fd)
     :bind
     (("C-c n f" . consult-denote-find)
      ("C-c n g" . consult-denote-grep))
