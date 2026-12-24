@@ -597,7 +597,8 @@ It's a pretty simple setup.
     :ensure t
     :demand t
     :init
-    (vertico-mode))
+    (vertico-mode)
+    (vertico-reverse-mode 1))
 #+end_src
 
 ~savehist~ allows storing history between the sessions.
@@ -613,7 +614,8 @@ per-category specialization to the vertico menu.
 
 #+begin_src emacs-lisp
   (use-package vertico-multiform
-    :ensure t
+    :ensure nil
+    :after vertico
     :init
     (vertico-multiform-mode 1)
     :config
@@ -800,6 +802,14 @@ org-roam.
 
 We want org to use certain settings that make it look pretty/work towards
 convenience instead of exact correctness.
+
+*** Start Indented
+
+#+begin_src emacs-lisp
+  (use-package org
+    :config
+    (setq org-startup-indented t))
+#+end_src
 
 *** Move to Heading Start/End
 
