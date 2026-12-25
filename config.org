@@ -424,12 +424,16 @@ The layout of the window and text helps visibility and reading.
 
 *** Frame
 
-The default emacs goes border to border, which is a little too much.
-A slight approx 10px border looks pleasant.
+Spacious mode adds a little spacing around things instead of having thick lines.
+That helps the editor look nicer overall.
 
 #+begin_src emacs-lisp
-  (set-frame-parameter (selected-frame) 'internal-border-width 15)
-  (add-to-list 'default-frame-alist '(internal-border-width . 15))
+  (use-package spacious-padding
+    :ensure t
+    :custom
+    (spacious-padding-subtle-frame-lines t)
+    :config
+    (spacious-padding-mode 1))
 #+end_src
 
 *** Mode line
@@ -443,7 +447,10 @@ I may try out moody with minions later.
     :ensure t
     :config
     (mood-line-mode)
+    (display-time-mode)
     :custom
+    (display-time-default-load-average nil)
+    (display-time-format "%a %b %d, %H:%M")
     (mood-line-glyph-alist mood-line-glyphs-fira-code))
 #+end_src
 
