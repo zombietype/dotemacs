@@ -909,17 +909,27 @@ It will configure itself.
 [[https://direnv.net/][Direnv]] allows adding per directory environment variables, and integrates well
 with =nix flake=. So we can just pop into a directory and let direnv handle
 doing the =nix develop= environment setup for us.
+
 I use this extensively on =NixOS= so supporting this in emacs becomes important,
 especially since the compiler might change under the hood.
 [[https://github.com/wbolster/emacs-direnv][emacs-direnv]] package provides support for =emacs= to automatically use direnv
 when moving into a directory like we do on the shell.
 
-#+begin_src emacs-lisp
++ When using =direnv= with LSP, the environment vars can cause severe issues due
+  to version mismatch, if the LSP comes from a flake and =lsp-mode= loads the
+  server before direnv does anything.
+
++ [[https://github.com/purcell/envrc][envrc]] does a per-buffer envrc setup which is a little cleaner.
+  But it didn't work well, since changing directories change params, but
+  that doesn't much help with server init ordering.
+
+#+begin_src emacs-lisp :tangle init.el
   (use-package direnv
     :ensure t
     :if zt/direnv-found-flag
     :config
-    (direnv-mode))
+    (direnv-mode)
+    (advice-add 'lsp :before (lambda (&rest _) (direnv-update-environment))))
 #+end_src
 
 * Org Mode
@@ -1196,6 +1206,7 @@ add our stuff as a fallback.
     ;; Append our find-root function as a fallback.
     (add-to-list 'project-find-functions #'zt/project-find-root t))
 #+end_src
+
 ** Language Server Protocol
 
 I am using [[https://emacs-lsp.github.io][lsp-mode]] for the language server protocol (LSP) support.
