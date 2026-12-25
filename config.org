@@ -2,22 +2,62 @@
 #+author: zombietype
 #+email: rex16saddler@gmail.com
 #+startup: show2levels
-#+toc: headlines 2
+#+toc: headlines 3
+
+* Introduction
+
+This is the main config file for my (=zombietype=) emacs configuration.
+Initially, this used to be automatically tangled and used, however,
+the current setup is for this to be exported manually (on save).
+This saves us on initialization time as we don't need to run tangle at
+load.
+
+This particular config file splits itself around =early-init.el= and =init.el=.
+The headings that put anything into =early-init.el= are marked with the =early= tag.
+Each custom module that I need stays in the =./modules/= subdirectory, each with
+their own org files.
+Since the tangling splits each block to each file, we *will not* necessarily
+configure one file before another.
+
+The general structure of this document is as follows:
+
++ [[* Basic Configuration][Basic Configuration]] focuses on the emacs-wide configuration defaults that I
+  need.
+
++ [[* Visuals][Visuals]] focus on the appearance aspect of the editor. This is both purely
+  aesthetic/thematic appearance as well as functional appearance as to show
+  what information is to be emitted to the screen.
+
++ [[* General Tasks][General Tasks]] focuses on emacs-wide tasks and improvements in how I use and
+  interact with emacs. This also includes packages that handle tasks but are
+  not bound to a specific /context/, e.g. version control.
+
++ [[* Org Mode][Org Mode]] is a pretty big part of my interaction with emacs, and thus has enough
+  packages to deserve a section to itself. This contains every package relevant to
+  note-taking, agenda, etc.
+
++ [[* Programming][Programming]] section configures programming languages and the packages associated
+  with them. This is smaller since usually there are mature packages that need
+  relatively minimal work to use.
 
 * Basic Configuration
 
 Most of this is basic setup for getting things off the ground.
 These usually should not require too much maintenance.
 
-** Lexical Binding
+** Lexical Binding                                                   :early:
 
 Emacs 31 onwards, this is forced. Emacs will move to lexical as default.
 
 We are turning on lexical binding explicitly here.
 The rewrite of this config allows me to ensure this is not an issue.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle early-init.el
   ;; -*- lexical-binding: t; -*- 
+#+end_src
+
+#+begin_src emacs-lisp :tangle init.el
+  ;; -*- lexical-binding: t; -*-
 #+end_src
 
 ** Platform Dependent Utilities
@@ -31,7 +71,7 @@ at times.
 
 + We will need to know what OS we are on, so we set the necessary vars here.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (defconst zt/is-windows
     (eq system-type 'windows-nt)
     "Set to t if on windows.")
@@ -39,7 +79,7 @@ at times.
 
 + We'll treat linux the same way even though it's the default here.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (defconst zt/is-linux
     (eq system-type 'gnu/linux)
     "Set to t if on linux.")
@@ -48,7 +88,7 @@ at times.
 + We also need to know if some utilities are available on the platform.
   - =direnv= is used to set directory level environments and can be required.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (defconst zt/direnv-found-flag
     (executable-find "direnv")
     "Set to t if direnv is found on path.")
@@ -60,14 +100,15 @@ I will continue using [[https://github.com/progfolio/elpaca][Elpaca]].
 This time, I need to be careful with the asynchrony, with proper ~after~ and
 ~config~ blocks etc.
 
-*** Clean Setup
+*** Clean Setup                                                     :early:
 
 Elpaca will unfortunately use ~./var/eln-cache~ for the compilation, which
-is problematic with the reason I use ~no-littering~ for.
+it /technically/ littering, and the main reason I use ~no-littering~ for.
 
-So I configure the cache first, even before elpaca.
+So I configure the cache first in =early-init.el=, before elpaca ever gets
+configured.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle early-init.el
   (when (and (fboundp 'startup-redirect-eln-cache)
              (fboundp 'native-comp-available-p)
              (native-comp-available-p))
@@ -76,9 +117,30 @@ So I configure the cache first, even before elpaca.
       (expand-file-name  "data/var/eln-cache/" user-emacs-directory))))
 #+end_src
 
+The same configuration needs to happen in the =init.el= file before elpaca
+gets there.
+
+#+begin_src emacs-lisp :tangle init.el
+  (when (and (fboundp 'startup-redirect-eln-cache)
+             (fboundp 'native-comp-available-p)
+             (native-comp-available-p))
+    (startup-redirect-eln-cache
+     (convert-standard-filename
+      (expand-file-name  "data/var/eln-cache/" user-emacs-directory))))
+#+end_src
+
+*** Turn Off Package.el                                             :early:
+
+Since I wont use =package.el= but it gets init by default, it needs to be
+turned off in =early-init=.
+
+#+begin_src emacs-lisp :tangle early-init.el
+  (setq package-enable-at-startup nil)
+#+end_src
+
 *** Installation
 This is a copy paste from the [[https://github.com/progfolio/elpaca#installer][Elpaca installer]].
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (defvar elpaca-installer-version 0.12)
   (defvar elpaca-directory (expand-file-name "elpaca/" user-emacs-directory))
   (defvar elpaca-builds-directory (expand-file-name "builds/" elpaca-directory))
@@ -125,7 +187,7 @@ I also use my configuration for Windows, which does not support symlinks.
 That has it's own special config. We'll take the BOGO and add ~ms-dos~ support
 just in case.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (when zt/is-windows (elpaca-no-symlink-mode))
 #+end_src
 
@@ -135,7 +197,7 @@ just in case.
 with ~require~.
 ~elpaca~ supports it, just need to configure it.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (elpaca elpaca-use-package
   	(elpaca-use-package-mode))
 #+end_src
@@ -144,7 +206,7 @@ with ~require~.
 
 Since elpaca is async, we need all this to finish setting up before
 we can start actually doing the packages.
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (elpaca-wait)
 #+end_src
 
@@ -155,7 +217,7 @@ It's best to keep things clean - and this helps us. [[https://github.com/emacsco
 fake ~etc~ and a fake ~var~ where everything gets thrown into.
 It's a mess inside, but if I can't see it - does it matter?
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package no-littering
     :ensure t
     :demand t
@@ -180,7 +242,7 @@ installing.
 
 The elpaca wait fixes it.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (elpaca-wait)
 #+end_src
 
@@ -189,28 +251,12 @@ The elpaca wait fixes it.
 These are the non-plugin customizations that I make. Usually changing defaults
 or dropping things I don't like/need in my personal config.
 
-*** Remove UI Elements
-
-I don't need the menu bar since I mostly drive this with the keyboard.
-If at all I need something, it's the command with =M-x=.
-
-#+begin_src emacs-lisp
-  (tool-bar-mode -1)
-#+end_src
-
-Scroll bar is similarly unused since I jump around with line numbers or by
-searching for what I want.
-
-#+begin_src emacs-lisp
-  (scroll-bar-mode -1)
-#+end_src
-
 *** Allow Y/N instead of Yes/No
 
 Grinds my gears to type 'yes'.
 Luckily y-or-n is an option that just needs to be enabled.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package emacs
     :init
     (defalias 'yes-or-no-p 'y-or-n-p))
@@ -220,7 +266,7 @@ Luckily y-or-n is an option that just needs to be enabled.
 
 Unicode UTF8 is a fine default for modern emacs.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package emacs
     :init
     (set-charset-priority 'unicode)
@@ -239,7 +285,7 @@ Unicode UTF8 is a fine default for modern emacs.
 ~go~ mode requires tabs, but it's spaces otherwise.
 We'll set to use ~indent-tab-modes~.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package emacs
     :init
     (setq-default indent-tabs-mode nil)
@@ -250,7 +296,7 @@ We'll set to use ~indent-tab-modes~.
 
 Emacs 28 and newer: Hide commands in =M-x= which do not work in the current mode.
 
-#+BEGIN_SRC emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package emacs
     :init
     (setq read-extended-command-predicate #'command-completion-default-include-p))
@@ -260,7 +306,7 @@ Emacs 28 and newer: Hide commands in =M-x= which do not work in the current mode
 
 Support opening new minibuffers from inside existing minibuffers.
 
-#+BEGIN_SRC emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package emacs
     :init
     (setq enable-recursive-minibuffers t))
@@ -278,7 +324,7 @@ So we add an indicator that says something like
 
 where the ~CRM,~ specifies that it's CRM and ',' as separator.
 
-#+BEGIN_SRC emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package emacs
     :init
     (setq crm-prompt "[%d%s] %p"))
@@ -289,10 +335,48 @@ where the ~CRM,~ specifies that it's CRM and ',' as separator.
 One part readability improvement, one part utility.
 Function over Form, but otherwise form is important.
 
+** Removing Default UI                                               :early:
+
+Emacs, by default, comes with menu bars and tool bars. I assume that I will only
+ever use it with keyboard shortcuts, and drop these.
+If at all I need something, it's the command with =M-x=.
+We turn the modes off in =init.el=
+
+#+begin_src emacs-lisp :tangle init.el
+  (tool-bar-mode -1)
+  (menu-bar-mode -1)
+  (scroll-bar-mode -1)
+#+end_src
+
+We need to remove their lines =early-init.el=, so that the window system is never
+asked to do anything for styling etc.
+
+#+begin_src emacs-lisp :tangle early-init.el
+  (push '(menu-bar-lines . 0) default-frame-alist)
+  (push '(tool-bar-lines . 0) default-frame-alist)
+  (push '(vertical-scroll-bars) default-frame-alist)
+#+end_src
+
 ** Fonts
 
 This is a text editor (allegedly) and thus, text and fonts must be the highest
 priority.
+
+*** Default Fallback                                                :early:
+
+In case the fonts I want don't load, I want to be able to fall back on
+some reasonable defaults.
+My main font is =monaspace= which is a commonly used font.
+
+Firacode is easier to find, so that will be the first fallback.
+
+#+begin_src emacs-lisp :tangle early-init.el
+  (push '(font . "FiraCode Nerd Font Mono-10")
+        default-frame-alist)
+#+end_src
+
+In case that doesn't work, emacs will just drop down to whatever's the
+default mono font on the system.
 
 *** Fontaine
 
@@ -302,7 +386,7 @@ Thank ~prot~ and his /emacs-foo/!
 All fonts are ~monaspace~, with *Neon* doing the heavy lifting.
 ~large~ simply exists for avoiding having to fiddle with fonts.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package fontaine
     :ensure t
     :config
@@ -337,7 +421,7 @@ Some want pearls, some want cars, me, I want /ligatures/.
 
 *NOTE:* Only for _FiraCode Nerd Font_.
 
-#+BEGIN_SRC emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package ligature
     :ensure t
     :config
@@ -417,7 +501,6 @@ _Underline_
 =verbatim=
 :keyword:
 Ligature != -> => ... ;; 0x124 0xA1C3E
-
 ** Layout
 
 The layout of the window and text helps visibility and reading.
@@ -427,7 +510,7 @@ The layout of the window and text helps visibility and reading.
 Spacious mode adds a little spacing around things instead of having thick lines.
 That helps the editor look nicer overall.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package spacious-padding
     :ensure t
     :custom
@@ -442,7 +525,7 @@ The emacs mode line is pretty bare-bones.
 I prefer to have a [[https://gitlab.com/jessieh/mood-line][mood-line]] which is simple enough for now.
 I may try out moody with minions later.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package mood-line
     :ensure t
     :config
@@ -460,7 +543,7 @@ Theming sets up the color and vibe of the editor.
 Over the time, I've run through a list of them, but I've mostly settled down to
 using [[https://github.com/protesilaos/ef-themes][ef-themes]] by prot.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package ef-themes
     :ensure t
     :config
@@ -481,7 +564,7 @@ I like opening emacs to a nice dashboard with all the relevant information in on
 Perhaps at some point I will get rid of it.
 For now, it's good.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package dashboard
     :ensure t
     :hook ((elpaca-after-init . dashboard-insert-startupify-lists)
@@ -572,7 +655,7 @@ I also like the autocomplete to start predicting early.
 So we set a short prefix and a small delay.
 This will have to be refined over time.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package corfu
     :ensure t
     :init
@@ -612,7 +695,7 @@ This causes a conflict between the ~TAB~ for indent and the ~TAB~ for
 autocomplete.
 So, we tell emacs that ~TAB~ will always indent, except in case of completion.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package emacs
     :custom
     (tab-always-indent 'complete))
@@ -631,7 +714,7 @@ So minibuffer completion providing options is quite helpful.
 So, =M-x= will now provide a list of options that can match.
 It's a pretty simple setup.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package vertico
     :ensure t
     :demand t
@@ -641,7 +724,7 @@ It's a pretty simple setup.
 
 ~savehist~ allows storing history between the sessions.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package savehist
     :init
     (savehist-mode))
@@ -650,7 +733,7 @@ It's a pretty simple setup.
 =vertico= has a multiform mode that allows a per-command or
 per-category specialization to the vertico menu.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package vertico-multiform
     :ensure nil
     :after vertico
@@ -672,7 +755,7 @@ help know what it is that we are dealing with.
 can use to add the relevant context here.
 It pairs well with Vertico.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package marginalia
     :ensure t
     :init
@@ -685,7 +768,7 @@ It pairs well with Vertico.
 can directly preview them instead of having to hope for the best.
 It's pretty convenient for my use.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package consult
     :ensure t
     :bind
@@ -708,7 +791,7 @@ mat ord
 
 There are many different styles to orderless.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package orderless
     :ensure t
     :custom
@@ -723,12 +806,21 @@ should be a first class feature of my editor.
 
 I use multiple different tools, so appropriately I also need multiple packages.
 
+*** Symlink Following                                                   :early:
+
+Mostly on unix based systems where symlinks exist, we want the version
+control to wollow them.
+
+#+begin_src emacs-lisp :tangle early-init.el
+  (setq vc-follow-symlinks t)
+#+end_src
+
 *** Git
 
 Git is pretty much the de-facto king of VCS right now, and it's fairly capable.
 [[https://magit.vc/][Magit]] is the best git experience from inside emacs, the interface is excellent.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package magit
     :ensure t
     :bind
@@ -737,7 +829,7 @@ Git is pretty much the de-facto king of VCS right now, and it's fairly capable.
 
 [[https://codeberg.org/pidu/git-timemachine][git-timemachine]] is effectively a =git blame=-like setup inside =emacs= itself.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package git-timemachine
     :ensure t
     :bind ("C-x v t" . git-timemachine-toggle)
@@ -753,7 +845,7 @@ submodules is a little lack-lustre.
 But this current repo is a ~jj~ repo.
 [[https://majutsu.org/][Majutsu]] is the main ~jj~ client inside emacs.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package majutsu
     :ensure (:host github
                    :repo "0WD0/majutsu")
@@ -765,7 +857,7 @@ But this current repo is a ~jj~ repo.
 [[https://github.com/abo-abo/avy][Avy]] allows jumping around a window to any of the text on the screen.
 It can be lines, words, or even just characters with some nice jumping commands.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package avy
     :ensure  t
     :bind (("M-j" . avy-goto-char-timer)))
@@ -783,7 +875,7 @@ Specifically refer to [[https://github.com/oantolin/embark#creating-your-own-key
 for frequent operations.
 Might be worth it to route almost all the usual task through =embark=.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package embark
     :ensure t
     :bind
@@ -807,7 +899,7 @@ Might be worth it to route almost all the usual task through =embark=.
 =embark= also has =consult= integration, which we only need to install.
 It will configure itself.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package embark-consult
     :ensure t)
 #+end_src
@@ -844,7 +936,7 @@ convenience instead of exact correctness.
 
 *** Start Indented
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package org
     :config
     (setq org-startup-indented t))
@@ -856,7 +948,7 @@ We expect =C-a= and =C-e= in a heading to move to right before heading and
 right after the heading instead of before the =**= and after the tags.
 So we ask org to use the special versions.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (setq org-special-ctrl-a/e t)
 #+end_src
 
@@ -866,7 +958,7 @@ Insert heading will, when =nil= will directly insert /right there/. Setting
 =t= will ensure that we insert the heading after all the content ends, as a
 next heading
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (setq org-insert-heading-respect-content t)
 #+end_src
 
@@ -876,7 +968,7 @@ All the editing markers in =org= currently just show up on screen, but it's
 prettier to hide it. It's pretty clear based on the styling and the color itself.
 We also want some pretty entities.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (setq org-hide-emphasis-markers t
         org-pretty-entities t)
 #+end_src
@@ -887,7 +979,7 @@ Adding blocks in org is a little annoying since we need to type out the entire
 thing.
 Org Tempo (built into emacs) allows shortcuts for this.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package org-tempo)
 #+end_src
 
@@ -898,7 +990,7 @@ Get ~org~ to look like it belongs in the 21^{st} century.
 It does hide some 'details' like the markers when we use italics.
 But that's some function lost for a lot of form.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package org-modern
     :ensure t
     :hook
@@ -920,7 +1012,7 @@ connected notes through my PhD.
 It was nice, but lately I think that the [[https://protesilaos.com/emacs/denote][denote]] package by =prot= will probably
 work better.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package denote
     :ensure t
     
@@ -952,7 +1044,7 @@ Since I use =consult= for preview, [[https://github.com/protesilaos/consult-deno
 This enables the basic previews I come to expect from =consult= in all the other
 scenarios.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package consult-denote
     :ensure t
     :init
@@ -974,7 +1066,7 @@ I'm not adding any direct keybindings here - but I ought to add them in
 I've dropped a lot of settings that were used in the README, so refer
 to that if required.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package denote-explore
     :ensure t
     :custom
@@ -998,7 +1090,7 @@ the language specific configurations that we will need to deal with.
 The core mode for programming. Anything we apply here will also apply to every
 programming language in emacs.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package prog-mode
     :hook
     (prog-mode . visual-line-mode)
@@ -1018,7 +1110,7 @@ It's complicated enough to need a [[https://www.masteringemacs.org/article/how-t
 We need to first source the set of grammars we need.
 That's an alist of grammars.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (setq treesit-language-source-alist
         '((cpp "https://github.com/tree-sitter/tree-sitter-cpp" "v0.23.4")
           (c "https://github.com/tree-sitter/tree-sitter-c" "v0.24.2")
@@ -1053,7 +1145,7 @@ Using improvements logged into this [[https://andreyor.st/posts/2022-07-16-proje
 
 Adding a custom file set which marks what are the roots of a project marker.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (defcustom zt/project-root-markers
     '("Cargo.toml"            ;; Rust
       "compile_commands.json" ;; clangd for C/C++
@@ -1068,7 +1160,7 @@ Adding a custom file set which marks what are the roots of a project marker.
 For a given path we need to check if it's contains the root marker.
 Just iterate over each root marker type and check if that file exists.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (defun zt/project-root-p (path)
     "Check if the current path has any of the project root markers."
     (cl-some
@@ -1081,7 +1173,7 @@ Finally, we want to search upwards so that we can find the path that is the
 current project.
 =locate-dominating-file= already provides that.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (defun zt/project-find-root (path)
     "Search upwards from the path for `zt/project-root-markers'."
     (when-let ((root (locate-dominating-file path #'zt/project-root-p)))
@@ -1094,7 +1186,7 @@ We also want to make submodule projects of their own so we set the
 There's a built-in project finder that I will not break. Instead, we will just
 add our stuff as a fallback.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package project
     :init
     ;; Do not merge submodules into the main project.
@@ -1110,7 +1202,7 @@ I am using [[https://emacs-lsp.github.io][lsp-mode]] for the language server pro
 =emacs= supports =eglot= as a built-in LSP client, but =lsp-mode= is more feature
 complete and I think it would be a fun experience to try it out.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package lsp-mode
     :ensure t
     :init
@@ -1123,7 +1215,7 @@ I also want to add a [[https://github.com/emacs-lsp/lsp-ui][lsp-ui]] which adds 
 gives us inline hints etc.
 =lsp-mode= automatically enables this, so it just needs to be installed.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package lsp-ui
     :ensure t
     :hook
@@ -1152,7 +1244,7 @@ gives us inline hints etc.
 
 [[https://www.flycheck.org/en/latest/][Flycheck]] provides on the fly syntax checking by hooking up with the LSP etc.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package flycheck
     :ensure t
     :init
@@ -1165,7 +1257,7 @@ gives us inline hints etc.
 Simply integrate =rust-mode= with =lsp-mode= to support the language using LSP.
 We just need to have =rust-analyzer= installed and available.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle init.el
   (use-package rust-mode
     :ensure t
     :init
