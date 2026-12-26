@@ -586,6 +586,14 @@ using [[https://github.com/protesilaos/ef-themes][ef-themes]] by prot.
     (load-theme 'ef-dark :no-confirm))
 #+end_src
 
+I also love having some transparency in the emacs frames so we see the background.
+Usually, there's a blur involved (from the compositor)
+
+#+begin_src emacs-lisp :tangle init.el
+  (set-frame-parameter (selected-frame) 'alpha-background 80)
+  (add-to-list 'default-frame-alist '(alpha-background . 80))
+#+end_src
+
 * General Tasks
 
 General config for the emacs setup. Contains everything that is extremely
