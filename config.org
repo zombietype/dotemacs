@@ -525,6 +525,25 @@ The emacs mode line is pretty bare-bones.
 I prefer to have a [[https://gitlab.com/jessieh/mood-line][mood-line]] which is simple enough for now.
 I may try out moody with minions later.
 
++ I like turning off parts of the mode line in inactive buffers.
+  So this macro will come in handy.
+
+#+begin_src emacs-lisp :tangle init.el
+  (defmacro zt/selected-window-only (expr)
+    "A macro that either calls EXPR if on selected window, or returns nil."
+    `(when (mode-line-window-selected-p)
+       (,expr)))
+#+end_src
+
++ I also play with font application, but ~propertize~ fails on ~nil~.
+  So this one is a ~nil~ tolerant version.
+
+#+begin_src emacs-lisp :tangle init.el
+  (defun zt/with-face (input face)
+    "If INPUT is non-nil, applies FACE using propertize."
+    (when (stringp input) (propertize input 'face face)))
+#+end_src
+
 #+begin_src emacs-lisp :tangle init.el
   (use-package mood-line
     :ensure t
@@ -534,7 +553,24 @@ I may try out moody with minions later.
     :custom
     (display-time-default-load-average nil)
     (display-time-format "%a %b %d, %H:%M")
-    (mood-line-glyph-alist mood-line-glyphs-fira-code))
+    (mood-line-glyph-alist mood-line-glyphs-fira-code)
+    (mood-line-format
+     (mood-line-defformat
+      :left
+      (((mood-line-segment-modal)            . " ")
+       ((or (mood-line-segment-buffer-status)
+            (mood-line-segment-client)
+            " ")                             . " ")
+       ((zt/with-face (mood-line-segment-project) 'mood-line-unimportant)          . "/")
+       ((mood-line-segment-buffer-name)      . "  ")
+       ((zt/with-face (mood-line-segment-major-mode) 'mood-line-unimportant)  . "  ")
+       ((mood-line-segment-anzu)             . "  ")
+       ((mood-line-segment-multiple-cursors) . "  "))
+      :right
+      (((zt/selected-window-only mood-line-segment-vc)          . "  ")
+       ((zt/selected-window-only mood-line-segment-checker)     . "  ")
+       ((zt/selected-window-only mood-line-segment-process)     . "  ")
+       ((zt/selected-window-only mood-line-segment-misc-info)   . "  ")))))
 #+end_src
 
 ** Theme
